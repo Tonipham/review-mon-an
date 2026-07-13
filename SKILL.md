@@ -124,6 +124,26 @@ Với mỗi link, parse ngay (không cần gọi tool):
      riêng lẻ. Publish qua tool Artifact, favicon chọn theo món/loại quán
      (vd. 🦐 hải sản, 🍜 quán ăn, ☕ cà phê).
 
+7. **Xuất thêm 1 file HTML độc lập để user tự upload lên cloud chia sẻ**
+   (Artifact trên claude.ai mặc định ở chế độ private, không phải ai cũng
+   muốn qua bước "share" thủ công đó). Sau khi publish Artifact:
+   - Dùng Write để lưu **đúng nội dung HTML vừa dựng** (cùng 1 file, không
+     phải bản rút gọn) ra ổ đĩa cục bộ. Đặt tên file theo slug không dấu của
+     tên quán, ví dụ `om-nuong-trung-son.html`. Nếu đang ở trong 1 project
+     (có thư mục làm việc rõ ràng), lưu vào `<project>/reviews/<slug>.html`;
+     nếu không, lưu vào thư mục hiện tại của phiên làm việc.
+   - File này phải **tự chứa hoàn toàn** (inline hết CSS, không gọi font
+     CDN/ảnh ngoài/API nào lúc runtime) — layout trong bước 6 vốn đã đúng
+     tiêu chí này (chỉ dùng system font, inline SVG, emoji), nên không cần
+     chỉnh gì thêm, chỉ cần đảm bảo không vô tình thêm dependency ngoài khi
+     tuỳ biến.
+   - Báo cho user đường dẫn file cục bộ, và nhắc rằng file này có thể kéo-thả
+     thẳng lên bất kỳ cloud/static host nào để share công khai không bị giới
+     hạn quyền riêng tư của Artifact — ví dụ Netlify Drop (netlify.com/drop),
+     Cloudflare Pages, GitHub Pages, hoặc Google Drive (bật "Anyone with the
+     link" rồi mở bằng chế độ xem trước). Không tự ý upload thay user — chỉ
+     chuẩn bị file, việc đưa lên cloud nào là user tự quyết.
+
 ## Ghi chú / giới hạn
 
 - Quán càng nhỏ/ít nổi thì càng ít nguồn công khai — đừng cố "làm đầy" bài
