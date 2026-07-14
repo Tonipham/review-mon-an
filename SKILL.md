@@ -37,14 +37,29 @@ Với mỗi link, parse ngay (không cần gọi tool):
 - Nếu link dạng rút gọn (`maps.app.goo.gl/...`, `goo.gl/maps/...`), dùng
   WebFetch để lấy URL đích sau redirect rồi parse như trên.
 
+**Nếu user chỉ đưa tên quán/khu vực, không có link** (input yếu hơn, dễ trùng
+tên): WebSearch để tìm ứng viên khớp nhất, ưu tiên theo thứ tự — khớp chính
+xác tên (kể cả hậu tố như "New", "2", tên chi nhánh) > khớp khu vực user nêu
+> quán nổi tiếng/nhiều nguồn nhắc hơn. Chọn 1 ứng viên tốt nhất rồi **chạy
+tiếp luôn**, không dừng lại hỏi — chỉ cần nêu rõ giả định đã chọn ngay trong
+bài (ví dụ chip "Giả định: ... vì ..." như đã làm ở các lần review trước).
+Chỉ dùng AskUserQuestion để hỏi lại khi có ≥2 địa điểm thật sự khác nhau mà
+không có cách nào chọn ra ứng viên nào hợp lý hơn hẳn — tình huống này nên
+hiếm, không phải mặc định.
+
 ## Procedure
 
-1. **Hỏi 1 lần duy nhất** (nếu user chưa nói) xem có Google Places API key
-   không (biến môi trường hoặc user dán trực tiếp). Đây là bước tối ưu chất
-   lượng, không bắt buộc — nếu user không có/không muốn, tiếp tục ngay với
-   bước 2 bằng phương án không cần key.
+**Mặc định chạy thẳng một mạch tới khi ra Artifact, không dừng lại hỏi.**
+Nếu input là link Google Maps (trường hợp chính, luôn xác định đúng 1 địa
+điểm) thì không có gì để hỏi cả — cứ chạy hết bước 1 → cuối. Đừng chủ động
+hỏi về Google Places API key; đó là tối ưu tuỳ chọn, chỉ dùng nếu user tự
+nhắc tới key trong tin nhắn. Chỉ dừng lại hỏi user (dùng AskUserQuestion)
+trong đúng 1 tình huống: input chỉ là **tên quán không kèm link** (xem quy
+tắc ở phần Input bên trên) và có ≥2 địa điểm thật sự khác nhau, không có
+cách nào chọn ra 1 lựa chọn hợp lý nhất — mọi trường hợp còn lại, tự quyết
+định và nói rõ giả định đã chọn ngay trong bài viết thay vì hỏi lại.
 
-2. **Thu thập dữ liệu cho từng địa điểm:**
+1. **Thu thập dữ liệu cho từng địa điểm:**
 
    **Nếu có Places API key** (đường chính thức, dữ liệu đáng tin nhất):
    - Find Place từ tên + toạ độ:
@@ -72,12 +87,12 @@ Với mỗi link, parse ngay (không cần gọi tool):
    - Nếu tìm không ra gì đáng kể ngoài tên/địa chỉ, nói rõ điều đó trong bài
      thay vì bịa thêm.
 
-3. **Tuyệt đối không bịa** rating, số lượt đánh giá, trích dẫn, hay món ăn
+2. **Tuyệt đối không bịa** rating, số lượt đánh giá, trích dẫn, hay món ăn
    "được khen nhiều" nếu không có nguồn thực tế backing nó. Trường nào không
    có dữ liệu thì ghi "Chưa rõ" / bỏ qua, và nói rõ trong phần tổng kết là
    thông tin còn hạn chế (điều này rất dễ xảy ra với quán nhỏ, ít review).
 
-4. **Tổng hợp mỗi địa điểm** thành các mục:
+3. **Tổng hợp mỗi địa điểm** thành các mục:
    - Tên, địa chỉ, loại hình, khoảng giá (nếu có nguồn nào nhắc giá).
    - Rating tổng quan + số lượt đánh giá + **nguồn của con số đó** (Places
      API / Google search snippet / trang thứ ba nào).
@@ -90,10 +105,10 @@ Với mỗi link, parse ngay (không cần gọi tool):
    - Nhận định tổng kết ngắn (đáng thử / ổn / cân nhắc...) dựa trên dữ liệu
      thu được — không phải khẳng định tuyệt đối.
 
-5. **Trước khi viết HTML**, load skill `artifact-design` để canh chỉnh mức
+4. **Trước khi viết HTML**, load skill `artifact-design` để canh chỉnh mức
    đầu tư thiết kế phù hợp.
 
-6. **Dựng Artifact theo layout poster/infographic** — dùng
+5. **Dựng Artifact theo layout poster/infographic** — dùng
    `templates/review-poster-template.html` trong thư mục skill này làm
    khung tham chiếu (không phải chép y nguyên, mà giữ đúng cấu trúc/token
    màu và thay dữ liệu). Cấu trúc gồm:
@@ -124,7 +139,7 @@ Với mỗi link, parse ngay (không cần gọi tool):
      riêng lẻ. Publish qua tool Artifact, favicon chọn theo món/loại quán
      (vd. 🦐 hải sản, 🍜 quán ăn, ☕ cà phê).
 
-7. **Xuất thêm 1 file HTML độc lập để user tự upload lên cloud chia sẻ**
+6. **Xuất thêm 1 file HTML độc lập để user tự upload lên cloud chia sẻ**
    (Artifact trên claude.ai mặc định ở chế độ private, không phải ai cũng
    muốn qua bước "share" thủ công đó). Sau khi publish Artifact:
    - Dùng Write để lưu **đúng nội dung HTML vừa dựng** (cùng 1 file, không
@@ -133,7 +148,7 @@ Với mỗi link, parse ngay (không cần gọi tool):
      (có thư mục làm việc rõ ràng), lưu vào `<project>/reviews/<slug>.html`;
      nếu không, lưu vào thư mục hiện tại của phiên làm việc.
    - File này phải **tự chứa hoàn toàn** (inline hết CSS, không gọi font
-     CDN/ảnh ngoài/API nào lúc runtime) — layout trong bước 6 vốn đã đúng
+     CDN/ảnh ngoài/API nào lúc runtime) — layout trong bước 5 vốn đã đúng
      tiêu chí này (chỉ dùng system font, inline SVG, emoji), nên không cần
      chỉnh gì thêm, chỉ cần đảm bảo không vô tình thêm dependency ngoài khi
      tuỳ biến.
@@ -153,6 +168,7 @@ Với mỗi link, parse ngay (không cần gọi tool):
   nếu user cung cấp key, nhắc nhẹ điều này một lần, không cần lặp lại mỗi
   lần chạy.
 - Với batch nhiều link, có thể mất vài lượt WebSearch/WebFetch mỗi địa điểm
-  — cứ xử lý tuần tự từng địa điểm, không cần dừng lại hỏi xác nhận giữa
-  chừng trừ khi thật sự không tìm thấy quán nào khớp tên/địa chỉ (khi đó hỏi
-  lại user để xác nhận đúng quán).
+  — cứ xử lý tuần tự từng địa điểm, không dừng lại hỏi xác nhận giữa chừng.
+- Cách chắc chắn nhất để skill chạy 1 lệnh ra kết quả luôn, không có câu hỏi
+  nào cả: đưa thẳng link Google Maps (thay vì chỉ gõ tên quán) — link luôn
+  xác định đúng 1 địa điểm nên không có gì phải hỏi lại.
